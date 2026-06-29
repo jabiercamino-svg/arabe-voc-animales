@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards Árabe – Animales</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #1a0f06;
+      color: #eedec8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 20px 48px;
+    }
+
+    h1 {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 46px;
+      font-weight: 700;
+      color: #db9a4a;
+      text-align: center;
+      margin-bottom: 2px;
+      direction: rtl;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      font-weight: 300;
+      color: #3a2810;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 24px;
+      max-width: 720px;
+    }
+
+    .tab {
+      font-family: 'Lato', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid #3a2810;
+      background: transparent;
+      color: #5a3a18;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab:hover { border-color: #db9a4a; color: #db9a4a; }
+    .tab.active {
+      background: #db9a4a;
+      color: #1a0f06;
+      border-color: #db9a4a;
+      font-weight: 700;
+    }
+
+    .search-wrap {
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 24px;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 30px;
+      border: 1px solid #3a2810;
+      background: #100a04;
+      color: #eedec8;
+      font-size: 15px;
+      font-family: 'Lato', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-wrap input::placeholder { color: #3a2810; }
+    .search-wrap input:focus { border-color: #db9a4a; }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 10px 28px;
+      border-radius: 30px;
+      border: 1px solid #3a2810;
+      background: transparent;
+      color: #eedec8;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: #2a1a08; border-color: #db9a4a; color: #db9a4a; }
+    .btn:active { transform: scale(0.97); }
+    .btn.active { background: #db9a4a; color: #1a0f06; border-color: #db9a4a; }
+
+    #counter {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #3a2810;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .card-wrap {
+      width: 100%;
+      max-width: 620px;
+      height: 420px;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(.4,0,.2,1);
+    }
+    .card-inner.flipped { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 28px 36px;
+      text-align: center;
+    }
+    .face.front { background: #100a04; border: 1px solid #3a2810; }
+    .face.back  { background: #1e1008; border: 1px solid #db9a4a; transform: rotateY(180deg); }
+
+    /* ── FRONT ── */
+    .category-label {
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #3a2810;
+      padding: 4px 14px;
+      border: 1px solid #3a2810;
+      border-radius: 20px;
+      margin-bottom: 2px;
+    }
+
+    .gender-tag {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-bottom: 2px;
+    }
+    .gender-tag.masc { color: #7ab4db; border: 1px solid #2a4a5a; }
+    .gender-tag.fem  { color: #db7aa0; border: 1px solid #5a2a40; }
+    .gender-tag.both { color: #db9a4a; border: 1px solid #5a3a18; }
+
+    .front-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .arabic-sg {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 52px;
+      direction: rtl;
+      color: #db9a4a;
+      line-height: 1.2;
+    }
+    .front-divider {
+      font-size: 12px;
+      letter-spacing: 4px;
+      color: #3a2810;
+    }
+    .arabic-pl {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 36px;
+      direction: rtl;
+      color: #b07030;
+      line-height: 1.2;
+    }
+
+    /* dual-gender front: masc left, fem right */
+    .front-dual {
+      display: flex;
+      width: 100%;
+      gap: 0;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .front-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .front-col-divider {
+      width: 1px;
+      background: #3a2810;
+      align-self: stretch;
+      margin: 0 12px;
+    }
+    .arabic-sg-masc {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 40px;
+      direction: rtl;
+      color: #7ab4db;
+      line-height: 1.2;
+    }
+    .arabic-pl-masc {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 28px;
+      direction: rtl;
+      color: #5a8ab0;
+      line-height: 1.2;
+    }
+    .arabic-sg-fem {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 40px;
+      direction: rtl;
+      color: #db7aa0;
+      line-height: 1.2;
+    }
+    .arabic-pl-fem {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 28px;
+      direction: rtl;
+      color: #b05a78;
+      line-height: 1.2;
+    }
+    .col-pl-label {
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #3a2810;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #3a2810;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ── BACK ── */
+    .back-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .back-person-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #5a3a18;
+      margin-bottom: 1px;
+    }
+    .back-arabic-sg {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 32px;
+      direction: rtl;
+      color: #db9a4a;
+      line-height: 1.2;
+    }
+    .back-roman-sg {
+      font-size: 16px;
+      font-style: italic;
+      color: #8a6030;
+      font-weight: 300;
+    }
+    .back-meaning {
+      font-size: 20px;
+      font-weight: 700;
+      color: #eedec8;
+    }
+    .back-arabic-pl {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 24px;
+      direction: rtl;
+      color: #b07030;
+      line-height: 1.2;
+    }
+    .back-roman-pl {
+      font-size: 14px;
+      font-style: italic;
+      color: #6a4820;
+      font-weight: 300;
+    }
+    .back-meaning-pl {
+      font-size: 15px;
+      color: #c0a080;
+    }
+    .back-divider {
+      width: 50px;
+      height: 1px;
+      background: #3a2810;
+      margin: 6px 0;
+    }
+    .back-pl-label {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #3a2810;
+    }
+
+    /* dual-gender back */
+    .back-dual {
+      width: 100%;
+      display: flex;
+      gap: 0;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .back-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+    .back-col-divider {
+      width: 1px;
+      background: #3a2810;
+      align-self: stretch;
+      margin: 0 12px;
+    }
+    .back-arabic-sg-m {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 26px;
+      direction: rtl;
+      color: #7ab4db;
+      line-height: 1.2;
+    }
+    .back-arabic-pl-m {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 20px;
+      direction: rtl;
+      color: #5a8ab0;
+    }
+    .back-arabic-sg-f {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 26px;
+      direction: rtl;
+      color: #db7aa0;
+      line-height: 1.2;
+    }
+    .back-arabic-pl-f {
+      font-family: 'Arial Unicode MS', 'Arial', sans-serif;
+      font-size: 20px;
+      direction: rtl;
+      color: #b05a78;
+    }
+    .back-roman-m { font-size: 13px; font-style: italic; color: #3a6a8a; font-weight: 300; }
+    .back-roman-f { font-size: 13px; font-style: italic; color: #8a3a60; font-weight: 300; }
+    .back-roman-pl-m { font-size: 11px; font-style: italic; color: #2a4a6a; font-weight: 300; }
+    .back-roman-pl-f { font-size: 11px; font-style: italic; color: #6a2a48; font-weight: 300; }
+    .back-meaning-m { font-size: 15px; font-weight: 700; color: #7ab4db; }
+    .back-meaning-f { font-size: 15px; font-weight: 700; color: #db7aa0; }
+    .back-meaning-pl-m { font-size: 12px; color: #5a8ab0; }
+    .back-meaning-pl-f { font-size: 12px; color: #b05a78; }
+    .back-pl-label-m { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #2a4a6a; }
+    .back-pl-label-f { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #6a2a48; }
+
+    .help {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #3a2810;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .no-results { font-size: 16px; color: #3a2810; }
+
+    @media (max-width: 500px) {
+      .arabic-sg { font-size: 38px; }
+      .arabic-pl { font-size: 28px; }
+      .arabic-sg-masc, .arabic-sg-fem { font-size: 30px; }
+      .card-wrap { height: 440px; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>الحيوانات</h1>
+  <div class="subtitle">Flashcards · Animales · Singular / Plural</div>
+
+  <div class="category-tabs" id="tabs"></div>
+
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="Buscar: perro, caballo, pájaro..." oninput="filterCards()">
+  </div>
+
+  <div class="controls">
+    <button class="btn" onclick="prevCard()">⬅ Anterior</button>
+    <button class="btn" onclick="flipCard()">🔄 Girar</button>
+    <button class="btn" onclick="nextCard()">Siguiente ➡</button>
+    <button class="btn" id="randomBtn" onclick="toggleRandom()">🔀 Aleatorio: NO</button>
+    <button class="btn" onclick="shuffleCards()">⇄ Mezclar</button>
+  </div>
+
+  <div id="counter">— / —</div>
+
+  <div class="card-wrap" onclick="flipCard()">
+    <div class="card-inner" id="card-inner">
+      <div class="face front" id="front"></div>
+      <div class="face back" id="back"></div>
+    </div>
+  </div>
+
+  <div class="help">espacio = girar · ← → = navegar</div>
+
+  <script>
+  /*
+    Estructura de datos:
+    Tipo A – género único o indiferenciado (misma carta para masc+fem):
+    { type:'single', sg, sgR, sgM, pl, plR, plM, cat }
+
+    Tipo B – género diferente (cartas separadas):
+    { type:'dual', mSg, mSgR, mSgM, mPl, mPlR, mPlM,
+                   fSg, fSgR, fSgM, fPl, fPlR, fPlM, cat }
+  */
+  const animals = [
+
+    // ── Domésticos ──────────────────────────────────────────
+    { type:'dual', cat:'Domésticos',
+      mSg:'كَلْب',    mSgR:'kalb',       mSgM:'perro',
+      mPl:'كِلَاب',   mPlR:'kilāb',      mPlM:'perros',
+      fSg:'كَلْبَة',  fSgR:'kalba',      fSgM:'perra',
+      fPl:'كَلْبَات', fPlR:'kalbāt',     fPlM:'perras' },
+
+    { type:'dual', cat:'Domésticos',
+      mSg:'قِطّ',     mSgR:'qiṭṭ',      mSgM:'gato',
+      mPl:'قِطَط',    mPlR:'qiṭaṭ',     mPlM:'gatos',
+      fSg:'قِطَّة',   fSgR:'qiṭṭa',     fSgM:'gata',
+      fPl:'قِطَطَات', fPlR:'qiṭaṭāt',   fPlM:'gatas' },
+
+    { type:'single', cat:'Domésticos',
+      sg:'دَجَاجَة',  sgR:'dajāja',      sgM:'gallina / pollo',
+      pl:'دَجَاج',    plR:'dajāj',       plM:'gallinas / pollos' },
+
+    { type:'single', cat:'Domésticos',
+      sg:'أَرْنَب',   sgR:'arnab',       sgM:'conejo / liebre',
+      pl:'أَرَانِب',  plR:'arānib',      plM:'conejos / liebres' },
+
+    { type:'single', cat:'Domésticos',
+      sg:'فَأْر',     sgR:'faʾr',        sgM:'ratón / rata',
+      pl:'فِئْرَان',  plR:'fiʾrān',      plM:'ratones / ratas' },
+
+    // ── Granja ──────────────────────────────────────────────
+    { type:'dual', cat:'Granja',
+      mSg:'حِصَان',   mSgR:'ḥiṣān',     mSgM:'caballo',
+      mPl:'خُيُول',   mPlR:'khuyūl',    mPlM:'caballos',
+      fSg:'فَرَس',    fSgR:'faras',      fSgM:'yegua',
+      fPl:'أَفْرَاس', fPlR:'afrās',      fPlM:'yeguas' },
+
+    { type:'dual', cat:'Granja',
+      mSg:'بَقَرَة',  mSgR:'baqara',    mSgM:'vaca',
+      mPl:'بَقَر',    mPlR:'baqar',     mPlM:'vacas',
+      fSg:'ثَوْر',    fSgR:'thawr',      fSgM:'toro',
+      fPl:'ثِيرَان',  fPlR:'thīrān',     fPlM:'toros' },
+
+    { type:'dual', cat:'Granja',
+      mSg:'خَرُوف',   mSgR:'kharūf',    mSgM:'cordero / carnero',
+      mPl:'خِرَاف',   mPlR:'khirāf',    mPlM:'carneros',
+      fSg:'نَعْجَة',  fSgR:'naʿja',      fSgM:'oveja',
+      fPl:'نِعَاج',   fPlR:'niʿāj',      fPlM:'ovejas' },
+
+    { type:'dual', cat:'Granja',
+      mSg:'تَيْس',    mSgR:'tays',       mSgM:'macho cabrío',
+      mPl:'تُيُوس',   mPlR:'tuyūs',     mPlM:'machos cabríos',
+      fSg:'مَاعِزَة', fSgR:'māʿiza',     fSgM:'cabra',
+      fPl:'مَعْز',    fPlR:'maʿz',       fPlM:'cabras' },
+
+    { type:'dual', cat:'Granja',
+      mSg:'حِمَار',   mSgR:'ḥimār',     mSgM:'burro',
+      mPl:'حَمِير',   mPlR:'ḥamīr',     mPlM:'burros',
+      fSg:'أَتَان',   fSgR:'atān',       fSgM:'burra',
+      fPl:'أُتُن',    fPlR:'utun',       fPlM:'burras' },
+
+    { type:'single', cat:'Granja',
+      sg:'دِيك',      sgR:'dīk',         sgM:'gallo',
+      pl:'دُيُوك',    plR:'duyūk',       plM:'gallos' },
+
+    { type:'single', cat:'Granja',
+      sg:'بَطَّة',    sgR:'baṭṭa',       sgM:'pato / pata',
+      pl:'بَطّ',      plR:'baṭṭ',        plM:'patos' },
+
+    { type:'single', cat:'Granja',
+      sg:'حَمَامَة',  sgR:'ḥamāma',      sgM:'paloma',
+      pl:'حَمَام',    plR:'ḥamām',       plM:'palomas' },
+
+    // ── Salvajes ────────────────────────────────────────────
+    { type:'dual', cat:'Salvajes',
+      mSg:'أَسَد',    mSgR:'asad',       mSgM:'león',
+      mPl:'أُسُود',   mPlR:'usūd',      mPlM:'leones',
+      fSg:'لَبُؤَة',  fSgR:'labuʾa',     fSgM:'leona',
+      fPl:'لَبُؤَات', fPlR:'labuʾāt',    fPlM:'leonas' },
+
+    { type:'dual', cat:'Salvajes',
+      mSg:'ذِئْب',    mSgR:'dhiʾb',      mSgM:'lobo',
+      mPl:'ذِئَاب',   mPlR:'dhiʾāb',    mPlM:'lobos',
+      fSg:'ذِئْبَة',  fSgR:'dhiʾba',     fSgM:'loba',
+      fPl:'ذِئَابَات',fPlR:'dhiʾābāt',   fPlM:'lobas' },
+
+    { type:'dual', cat:'Salvajes',
+      mSg:'دُبّ',     mSgR:'dubb',       mSgM:'oso',
+      mPl:'دِبَبَة',  mPlR:'dibaba',    mPlM:'osos',
+      fSg:'دُبَّة',   fSgR:'dubba',      fSgM:'osa',
+      fPl:'دُبَبَات', fPlR:'dubabāt',   fPlM:'osas' },
+
+    { type:'single', cat:'Salvajes',
+      sg:'فِيل',      sgR:'fīl',         sgM:'elefante',
+      pl:'أَفْيَال',  plR:'afyāl',       plM:'elefantes' },
+
+    { type:'single', cat:'Salvajes',
+      sg:'زَرَافَة',  sgR:'zarāfa',      sgM:'jirafa',
+      pl:'زَرَافَات', plR:'zarāfāt',     plM:'jirafas' },
+
+    { type:'single', cat:'Salvajes',
+      sg:'نَمِر',     sgR:'namir',       sgM:'leopardo / tigre',
+      pl:'نُمُور',    plR:'numūr',       plM:'leopardos / tigres' },
+
+    { type:'single', cat:'Salvajes',
+      sg:'فَهْد',     sgR:'fahd',        sgM:'guepardo',
+      pl:'فُهُود',    plR:'fuhūd',       plM:'guepardos' },
+
+    { type:'single', cat:'Salvajes',
+      sg:'ضَبُع',     sgR:'ḍabuʿ',       sgM:'hiena',
+      pl:'ضِبَاع',    plR:'ḍibāʿ',      plM:'hienas' },
+
+    { type:'single', cat:'Salvajes',
+      sg:'غَزَال',    sgR:'ghazāl',      sgM:'gacela',
+      pl:'غِزْلَان',  plR:'ghizlān',     plM:'gacelas' },
+
+    { type:'dual', cat:'Salvajes',
+      mSg:'قِرْد',    mSgR:'qird',       mSgM:'mono',
+      mPl:'قُرُود',   mPlR:'qurūd',     mPlM:'monos',
+      fSg:'قِرْدَة',  fSgR:'qirda',      fSgM:'mona',
+      fPl:'قِرَدَة',  fPlR:'qirada',    fPlM:'monas' },
+
+    { type:'single', cat:'Salvajes',
+      sg:'تِمْسَاح',  sgR:'timsāḥ',      sgM:'cocodrilo',
+      pl:'تَمَاسِيح', plR:'tamāsīḥ',    plM:'cocodrilos' },
+
+    // ── Camellos ────────────────────────────────────────────
+    { type:'single', cat:'Desierto',
+      sg:'جَمَل',     sgR:'jamal',       sgM:'camello / camella',
+      pl:'جِمَال',    plR:'jimāl',       plM:'camellos' },
+
+    { type:'single', cat:'Desierto',
+      sg:'نَاقَة',    sgR:'nāqa',        sgM:'camella (hembra adulta)',
+      pl:'نُوق',      plR:'nūq',         plM:'camellas' },
+
+    { type:'single', cat:'Desierto',
+      sg:'ثَعْلَب',   sgR:'thaʿlab',     sgM:'zorro / zorra',
+      pl:'ثَعَالِب',  plR:'thaʿālib',    plM:'zorros / zorras' },
+
+    { type:'single', cat:'Desierto',
+      sg:'عَقْرَب',   sgR:'ʿaqrab',      sgM:'escorpión',
+      pl:'عَقَارِب',  plR:'ʿaqārib',    plM:'escorpiones' },
+
+    { type:'single', cat:'Desierto',
+      sg:'أَفْعَى',   sgR:'afʿā',        sgM:'víbora / serpiente',
+      pl:'أَفَاعٍ',   plR:'afāʿin',      plM:'víboras' },
+
+    // ── Pájaros ─────────────────────────────────────────────
+    { type:'single', cat:'Pájaros',
+      sg:'طَائِر',    sgR:'ṭāʾir',       sgM:'pájaro / ave',
+      pl:'طُيُور',    plR:'ṭuyūr',       plM:'pájaros / aves' },
+
+    { type:'single', cat:'Pájaros',
+      sg:'عُصْفُور',  sgR:'ʿuṣfūr',      sgM:'gorrión / pajarillo',
+      pl:'عَصَافِير', plR:'ʿaṣāfīr',    plM:'gorriones' },
+
+    { type:'single', cat:'Pájaros',
+      sg:'نَسْر',     sgR:'nasr',        sgM:'águila / buitre',
+      pl:'نُسُور',    plR:'nusūr',       plM:'águilas / buitres' },
+
+    { type:'single', cat:'Pájaros',
+      sg:'غُرَاب',    sgR:'ghurāb',      sgM:'cuervo',
+      pl:'غِرْبَان',  plR:'ghirbān',     plM:'cuervos' },
+
+    { type:'single', cat:'Pájaros',
+      sg:'بُومَة',    sgR:'būma',        sgM:'búho / lechuza',
+      pl:'بُوم',      plR:'būm',         plM:'búhos / lechuzas' },
+
+    { type:'single', cat:'Pájaros',
+      sg:'طَاوُوس',   sgR:'ṭāwūs',       sgM:'pavo real',
+      pl:'طَوَاوِيس', plR:'ṭawāwīs',     plM:'pavos reales' },
+
+    { type:'single', cat:'Pájaros',
+      sg:'بَبَّغَاء',  sgR:'babbghāʾ',   sgM:'loro / papagayo',
+      pl:'بَبَّغَاوَات',plR:'babbghāwāt', plM:'loros' },
+
+    { type:'single', cat:'Pájaros',
+      sg:'حِدَأَة',   sgR:'ḥidaʾa',      sgM:'milano (ave rapaz)',
+      pl:'حِدَأ',     plR:'ḥidaʾ',       plM:'milanos' },
+
+    // ── Mar y agua ──────────────────────────────────────────
+    { type:'single', cat:'Mar',
+      sg:'سَمَكَة',   sgR:'samaka',      sgM:'pez / pescado',
+      pl:'سَمَك',     plR:'samak',       plM:'peces / pescados' },
+
+    { type:'single', cat:'Mar',
+      sg:'قِرْش',     sgR:'qirsh',       sgM:'tiburón',
+      pl:'قُرُوش',    plR:'qurūsh',      plM:'tiburones' },
+
+    { type:'single', cat:'Mar',
+      sg:'دَلْفِين',  sgR:'dalfīn',      sgM:'delfín',
+      pl:'دَلَافِين', plR:'dalāfīn',     plM:'delfines' },
+
+    { type:'single', cat:'Mar',
+      sg:'حُوت',      sgR:'ḥūt',         sgM:'ballena',
+      pl:'حِيتَان',   plR:'ḥītān',       plM:'ballenas' },
+
+    { type:'single', cat:'Mar',
+      sg:'سَرَطَان',  sgR:'saraṭān',     sgM:'cangrejo',
+      pl:'سَرَطَانَات',plR:'saraṭānāt',  plM:'cangrejos' },
+
+    { type:'single', cat:'Mar',
+      sg:'أَخْطَبُوط',sgR:'akhṭabūṭ',    sgM:'pulpo',
+      pl:'أَخَاطِب',  plR:'akhāṭib',     plM:'pulpos' },
+
+    { type:'single', cat:'Mar',
+      sg:'ضِفْدَع',   sgR:'ḍifḍaʿ',      sgM:'rana / sapo',
+      pl:'ضَفَادِع',  plR:'ḍafādiʿ',    plM:'ranas / sapos' },
+
+    // ── Insectos ─────────────────────────────────────────────
+    { type:'single', cat:'Insectos',
+      sg:'نَحْلَة',   sgR:'naḥla',       sgM:'abeja',
+      pl:'نَحْل',     plR:'naḥl',        plM:'abejas' },
+
+    { type:'single', cat:'Insectos',
+      sg:'فَرَاشَة',  sgR:'farāsha',     sgM:'mariposa',
+      pl:'فَرَاش',    plR:'farāsh',      plM:'mariposas' },
+
+    { type:'single', cat:'Insectos',
+      sg:'نَمْلَة',   sgR:'namla',       sgM:'hormiga',
+      pl:'نَمْل',     plR:'naml',        plM:'hormigas' },
+
+    { type:'single', cat:'Insectos',
+      sg:'بَعُوضَة',  sgR:'baʿūḍa',      sgM:'mosquito',
+      pl:'بَعُوض',    plR:'baʿūḍ',      plM:'mosquitos' },
+
+    { type:'single', cat:'Insectos',
+      sg:'ذُبَابَة',  sgR:'dhubāba',     sgM:'mosca',
+      pl:'ذُبَاب',    plR:'dhubāb',      plM:'moscas' },
+
+    { type:'single', cat:'Insectos',
+      sg:'صَرْصَار',  sgR:'ṣarṣār',      sgM:'cucaracha / grillo',
+      pl:'صَرَاصِير', plR:'ṣarāṣīr',    plM:'cucarachas / grillos' },
+
+  ];
+
+  const categories = ['Todas', ...new Set(animals.map(w => w.cat))];
+  let activeCategory = 'Todas';
+
+  const tabsEl = document.getElementById('tabs');
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (cat === 'Todas' ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => selectCategory(cat);
+    tabsEl.appendChild(btn);
+  });
+
+  function selectCategory(cat) {
+    activeCategory = cat;
+    document.querySelectorAll('.tab').forEach(t =>
+      t.classList.toggle('active', t.textContent === cat));
+    document.getElementById('search').value = '';
+    applyFilter();
+  }
+
+  let filteredCards = [];
+  let current = 0;
+  let randomMode = false;
+
+  function applyFilter() {
+    const query = document.getElementById('search').value.toLowerCase();
+    filteredCards = animals.filter(w => {
+      const matchCat = activeCategory === 'Todas' || w.cat === activeCategory;
+      let matchSearch = true;
+      if (query) {
+        if (w.type === 'single') {
+          matchSearch = w.sgM.toLowerCase().includes(query) ||
+            w.plM.toLowerCase().includes(query) ||
+            w.sg.includes(query) || w.pl.includes(query) ||
+            w.sgR.toLowerCase().includes(query) || w.plR.toLowerCase().includes(query);
+        } else {
+          matchSearch = w.mSgM.toLowerCase().includes(query) ||
+            w.fSgM.toLowerCase().includes(query) ||
+            w.mPlM.toLowerCase().includes(query) ||
+            w.fPlM.toLowerCase().includes(query) ||
+            w.mSg.includes(query) || w.fSg.includes(query) ||
+            w.mSgR.toLowerCase().includes(query) || w.fSgR.toLowerCase().includes(query);
+        }
+      }
+      return matchCat && matchSearch;
+    });
+    current = 0;
+    renderCard();
+  }
+
+  function filterCards() { applyFilter(); }
+
+  function renderCard() {
+    const frontEl = document.getElementById('front');
+    const backEl  = document.getElementById('back');
+    document.getElementById('card-inner').classList.remove('flipped');
+
+    if (!filteredCards.length) {
+      frontEl.innerHTML = '<div class="no-results">Sin resultados</div>';
+      backEl.innerHTML = '';
+      document.getElementById('counter').textContent = '0 / 0';
+      return;
+    }
+
+    const w = filteredCards[current];
+    document.getElementById('counter').textContent = `${current + 1} / ${filteredCards.length}`;
+
+    if (w.type === 'single') {
+      frontEl.innerHTML = `
+        <div class="category-label">${w.cat}</div>
+        <div class="gender-tag both">♂ ♀ género único</div>
+        <div class="front-block">
+          <div class="arabic-sg">${w.sg}</div>
+          <div class="front-divider">· · ·</div>
+          <div class="arabic-pl">${w.pl}</div>
+        </div>
+        <div class="hint">toca para ver la respuesta</div>
+      `;
+      backEl.innerHTML = `
+        <div class="back-section">
+          <div class="back-person-label">singular</div>
+          <div class="back-arabic-sg">${w.sg}</div>
+          <div class="back-roman-sg">${w.sgR}</div>
+          <div class="back-meaning">${w.sgM}</div>
+        </div>
+        <div class="back-divider"></div>
+        <div class="back-section">
+          <div class="back-pl-label">plural</div>
+          <div class="back-arabic-pl">${w.pl}</div>
+          <div class="back-roman-pl">${w.plR}</div>
+          <div class="back-meaning-pl">${w.plM}</div>
+        </div>
+      `;
+    } else {
+      frontEl.innerHTML = `
+        <div class="category-label">${w.cat}</div>
+        <div class="front-dual">
+          <div class="front-col">
+            <div class="gender-tag masc">♂ masculino</div>
+            <div class="arabic-sg-masc">${w.mSg}</div>
+            <div class="col-pl-label">plural</div>
+            <div class="arabic-pl-masc">${w.mPl}</div>
+          </div>
+          <div class="front-col-divider"></div>
+          <div class="front-col">
+            <div class="gender-tag fem">♀ femenino</div>
+            <div class="arabic-sg-fem">${w.fSg}</div>
+            <div class="col-pl-label">plural</div>
+            <div class="arabic-pl-fem">${w.fPl}</div>
+          </div>
+        </div>
+        <div class="hint">toca para ver la respuesta</div>
+      `;
+      backEl.innerHTML = `
+        <div class="back-dual">
+          <div class="back-col">
+            <div class="back-arabic-sg-m">${w.mSg}</div>
+            <div class="back-roman-m">${w.mSgR}</div>
+            <div class="back-meaning-m">${w.mSgM}</div>
+            <div style="height:6px"></div>
+            <div class="back-pl-label-m">plural</div>
+            <div class="back-arabic-pl-m">${w.mPl}</div>
+            <div class="back-roman-pl-m">${w.mPlR}</div>
+            <div class="back-meaning-pl-m">${w.mPlM}</div>
+          </div>
+          <div class="back-col-divider"></div>
+          <div class="back-col">
+            <div class="back-arabic-sg-f">${w.fSg}</div>
+            <div class="back-roman-f">${w.fSgR}</div>
+            <div class="back-meaning-f">${w.fSgM}</div>
+            <div style="height:6px"></div>
+            <div class="back-pl-label-f">plural</div>
+            <div class="back-arabic-pl-f">${w.fPl}</div>
+            <div class="back-roman-pl-f">${w.fPlR}</div>
+            <div class="back-meaning-pl-f">${w.fPlM}</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function flipCard() {
+    document.getElementById('card-inner').classList.toggle('flipped');
+  }
+
+  function nextCard() {
+    if (!filteredCards.length) return;
+    current = randomMode
+      ? Math.floor(Math.random() * filteredCards.length)
+      : (current + 1) % filteredCards.length;
+    renderCard();
+  }
+
+  function prevCard() {
+    if (!filteredCards.length) return;
+    current = randomMode
+      ? Math.floor(Math.random() * filteredCards.length)
+      : (current - 1 + filteredCards.length) % filteredCards.length;
+    renderCard();
+  }
+
+  function shuffleCards() {
+    for (let i = filteredCards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+    }
+    current = 0;
+    renderCard();
+  }
+
+  function toggleRandom() {
+    randomMode = !randomMode;
+    const btn = document.getElementById('randomBtn');
+    btn.textContent = `🔀 Aleatorio: ${randomMode ? 'SÍ' : 'NO'}`;
+    btn.classList.toggle('active', randomMode);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft') prevCard();
+  });
+
+  applyFilter();
+  </script>
+
+</body>
+</html>
